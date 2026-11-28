@@ -53,8 +53,8 @@ jobs:
         with:
           version: "0.13.6"
 
-      - name: Lint and format code
-        run: make format
+      - name: Lint and check the format
+        run: make lint
 
   mypy:
     name: Type check with mypy

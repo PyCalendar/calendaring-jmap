@@ -223,6 +223,11 @@ dev: .venv  ## Install required Python, create Python virtual environment, insta
 format: .venv  ## Format the code base with ruff
 	$(RUFFPATH) format
 	$(RUFFPATH) check --fix
+
+.PHONY: lint
+lint: .venv  ## Check the code base with ruff, changing nothing
+	$(RUFFPATH) check .
+	$(RUFFPATH) format --check .
 # /development
 
 # deployment
