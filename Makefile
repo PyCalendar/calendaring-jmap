@@ -10,11 +10,14 @@ VERSION			?=
 TOWNCRIEROPTS   ?=
 
 # Internal variables.
-RUFFPATH        = "$(realpath .venv/bin/ruff)"
-SPHINXAUTOBUILD = "$(realpath .venv/bin/sphinx-autobuild)"
-SPHINXBUILD     = "$(realpath .venv/bin/sphinx-build)"
-SPHINXAPIDOC    = "$(realpath .venv/bin/sphinx-apidoc)"
-TOWNCRIERPATH   = "$(realpath .venv/bin/towncrier)"
+# uv installs executables to .venv/Scripts/ on Windows and .venv/bin/ on
+# Linux/macOS, so `uv run` resolves the right one instead of a hardcoded path.
+RUN             = uv run --no-sync
+RUFFPATH        = $(RUN) ruff
+SPHINXAUTOBUILD = $(RUN) sphinx-autobuild
+SPHINXBUILD     = $(RUN) sphinx-build
+SPHINXAPIDOC    = $(RUN) sphinx-apidoc
+TOWNCRIERPATH   = $(RUN) towncrier
 # sphinx-apidoc's own SPHINX_APIDOC_OPTIONS env var is never set as a real
 # shell variable here, so it's passed explicitly via --automodule-options
 # on the apidoc target below instead.
