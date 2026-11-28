@@ -15,13 +15,14 @@ build:
     # If there are no changes (git diff exits with 0) we force the command to return with 183.
     # This is a special exit code on Read the Docs that will cancel the build immediately.
     - |
-      if [ "$READTHEDOCS_VERSION_TYPE" = "external" ] && git diff --quiet origin/main -- . docs/ \
+      if [ "$READTHEDOCS_VERSION_TYPE" = "external" ] && git diff --quiet origin/main -- docs/ \
         src/calendaring_jmap/**/*.py \
         .github/workflows/documentation.yml \
         .readthedocs.yml \
         .vale.ini \
         Makefile \
         pyproject.toml \
+        uv.lock \
         ':!src/calendaring_jmap/tests';
       then
         exit 183;

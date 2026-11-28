@@ -23,6 +23,7 @@ hardcoding
 i[Cc]alendar
 # IETF
 inlined
+Jinja's?
 JMAP
 JSCalendar
 niquests
@@ -37,8 +38,8 @@ READMEs'?
 repo
 RFC's
 # RST
-# snake_case
-# subclassing
+snake_case
+subclassing
 subcomponent
 Subpackages
 substrings?
@@ -53,4 +54,5 @@ uv
 # VCONFERENCE
 VEVENTs?
 VEVENT's
+wassima
 Xcode

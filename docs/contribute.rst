@@ -72,7 +72,7 @@ Docker Desktop
 
 calendaring-jmap's integration tests require Docker Desktop to run.
 
-Install `Docker Desktop <https://docs.docker.com/get-started/get-docker/>`_ for your operating system.
+Install `Docker Desktop <https://docs.docker.com/get-docker/>`_ for your operating system.
 Docker Desktop includes all Docker tools.
 
 ..  note::

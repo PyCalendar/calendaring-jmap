@@ -10,11 +10,14 @@ VERSION			?=
 TOWNCRIEROPTS   ?=
 
 # Internal variables.
-RUFFPATH        = "$(realpath .venv/bin/ruff)"
-SPHINXAUTOBUILD = "$(realpath .venv/bin/sphinx-autobuild)"
-SPHINXBUILD     = "$(realpath .venv/bin/sphinx-build)"
-SPHINXAPIDOC    = "$(realpath .venv/bin/sphinx-apidoc)"
-TOWNCRIERPATH   = "$(realpath .venv/bin/towncrier)"
+# uv installs executables to .venv/Scripts/ on Windows and .venv/bin/ on
+# Linux/macOS, so `uv run` resolves the right one instead of a hardcoded path.
+RUN             = uv run --no-sync
+RUFFPATH        = $(RUN) ruff
+SPHINXAUTOBUILD = $(RUN) sphinx-autobuild
+SPHINXBUILD     = $(RUN) sphinx-build
+SPHINXAPIDOC    = $(RUN) sphinx-apidoc
+TOWNCRIERPATH   = $(RUN) towncrier
 # sphinx-apidoc's own SPHINX_APIDOC_OPTIONS env var is never set as a real
 # shell variable here, so it's passed explicitly via --automodule-options
 # on the apidoc target below instead.
@@ -129,8 +132,13 @@ linkcheck: .venv apidoc  ## Run linkcheck
 		"or in $(BUILDDIR)/linkcheck/ ."
 
 .PHONY: linkcheckbroken
+# Passes only when sphinx-build succeeds and grep finds no broken or redirected
+# link. sphinx-build colors its output on Windows even into a pipe, which grep
+# wouldn't match, and checking only grep's own exit status hides a crashed
+# sphinx-build, so both stages' exit codes are checked explicitly below.
 linkcheckbroken: .venv apidoc  ## Run linkcheck and show only broken links
-	cd $(DOCS_DIR) && $(SPHINXBUILD) -b linkcheck $(ALLSPHINXOPTS) $(BUILDDIR)/linkcheck | GREP_COLORS='0;31' grep -wi "[^.]broken\|redirect" --color=always && if test $$? = 0; then exit 1; fi || test $$? = 1
+	cd $(DOCS_DIR) && $(SPHINXBUILD) --no-color -b linkcheck $(ALLSPHINXOPTS) $(BUILDDIR)/linkcheck | GREP_COLORS='0;31' grep -wi "[^.]broken\|redirect" --color=always; \
+		status=("$${PIPESTATUS[@]}"); test "$${status[0]}" = 0 && test "$${status[1]}" = 1
 	@echo
 	@echo "Link check complete; look for any errors in the above output " \
 		"or in $(BUILDDIR)/linkcheck/ ."
@@ -215,6 +223,11 @@ dev: .venv  ## Install required Python, create Python virtual environment, insta
 format: .venv  ## Format the code base with ruff
 	$(RUFFPATH) format
 	$(RUFFPATH) check --fix
+
+.PHONY: lint
+lint: .venv  ## Check the code base with ruff, changing nothing
+	$(RUFFPATH) check .
+	$(RUFFPATH) format --check .
 # /development
 
 # deployment
