@@ -132,8 +132,13 @@ linkcheck: .venv apidoc  ## Run linkcheck
 		"or in $(BUILDDIR)/linkcheck/ ."
 
 .PHONY: linkcheckbroken
+# Passes only when sphinx-build succeeds and grep finds no broken or redirected
+# link. sphinx-build colors its output on Windows even into a pipe, which grep
+# wouldn't match, and checking only grep's own exit status hides a crashed
+# sphinx-build, so both stages' exit codes are checked explicitly below.
 linkcheckbroken: .venv apidoc  ## Run linkcheck and show only broken links
-	cd $(DOCS_DIR) && $(SPHINXBUILD) -b linkcheck $(ALLSPHINXOPTS) $(BUILDDIR)/linkcheck | GREP_COLORS='0;31' grep -wi "[^.]broken\|redirect" --color=always && if test $$? = 0; then exit 1; fi || test $$? = 1
+	cd $(DOCS_DIR) && $(SPHINXBUILD) --no-color -b linkcheck $(ALLSPHINXOPTS) $(BUILDDIR)/linkcheck | GREP_COLORS='0;31' grep -wi "[^.]broken\|redirect" --color=always; \
+		status=("$${PIPESTATUS[@]}"); test "$${status[0]}" = 0 && test "$${status[1]}" = 1
 	@echo
 	@echo "Link check complete; look for any errors in the above output " \
 		"or in $(BUILDDIR)/linkcheck/ ."
