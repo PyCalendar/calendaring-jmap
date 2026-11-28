@@ -14,6 +14,9 @@ repos:
     hooks:
       - id: trailing-whitespace
       - id: end-of-file-fixer
+        # Jinja drops a template's last newline, so the apidoc templates end with a
+        # blank line for each page they write to end with one newline.
+        exclude: ^docs/_templates/apidoc/
       - id: check-yaml
       - id: check-added-large-files
 
